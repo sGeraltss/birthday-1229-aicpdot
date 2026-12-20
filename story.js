@@ -38,7 +38,7 @@ function route(){
   }
   back.hidden=pageIndex===0;
   if(pageIndex>0)back.href='#'+chapters[pageIndex-1].id;
-  document.body.classList.toggle('dark',['us','travel','wish'].includes(chapters[pageIndex].id));
+  document.body.classList.toggle('dark',['travel','wish'].includes(chapters[pageIndex].id));
   window.scrollTo(0,0);
   enterChapter(chapters[pageIndex].id);
 }
