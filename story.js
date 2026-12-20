@@ -228,7 +228,10 @@ function enterChapter(id){
   if(id==='hoods')positionFilm();
   cancelAnimationFrame(flightFrame);
   if(id==='travel')flyRoute();
-  if(id==='album')covers.forEach((card,i)=>{if(!book.prizes.has(i))coat(card,i)});
+  if(id==='album')covers.forEach(card=>{
+    card.stroke=null;
+    if(!card.cells)coat(card);
+  });
   if(id==='wish')makeCake();
 }
 let flightFrame=0,flightLegs;
@@ -301,11 +304,13 @@ function resetBook(){
   costume('party');
   book.frame=book.layers=0;
   book.prizes.clear();
-  covers.forEach(({silver,offer},i)=>{
-    silver.hidden=false;
-    offer.setAttribute('aria-label','刮开第'+(i+1)+'张约会券');
+  covers.forEach((card,i)=>{
+    card.cells=null;
+    card.silver.hidden=false;
+    card.offer.setAttribute('aria-label','刮开第'+(i+1)+'张约会券');
   });
-  $('#prize').textContent='刮一刮，或轻点银色区域';
+  $('#prize').textContent='用手指来回刮开灰色涂层';
+  $('.tap-hint').textContent='也可以轻点揭晓';
   $('#album').classList.remove('won');
 }
 function confetti(){
@@ -317,7 +322,7 @@ function confetti(){
     const bit=document.createElement('i');
     bit.style.left=Math.random()*100+'%';
     bit.style.animationDelay=Math.random()*.45+'s';
-    bit.style.setProperty('--color',['#c14030','#edb532','#6095ac','#94ac7a'][i%4]);
+    bit.style.setProperty('--color',['#c51738','#fffdf9','#231a21','#eb254b'][i%4]);
     bit.style.setProperty('--dx',Math.random()*180-90+'px');
     field.append(bit);
   }
@@ -425,23 +430,24 @@ $('.reel').addEventListener('keydown',e=>{
 });
 addEventListener('resize',()=>{if(!$('#hoods').hidden)positionFilm()});
 $('main').addEventListener('touchcancel',()=>gesture=null);
-function coat(card,i){
+function coat(card){
   const {canvas,ctx}=card;
   card.cells=new Set();
-  card.stroke=null;
-  const width=canvas.width=480,height=canvas.height=Math.round(480*canvas.clientHeight/Math.max(1,canvas.clientWidth));
+  const width=canvas.width=320,height=canvas.height=736;
   const foil=ctx.createLinearGradient(0,0,width,height);
-  ['#a0a5aa','#e9e7e3','#bdc3c8','#fcf8ef','#a3acb2'].forEach((color,j)=>foil.addColorStop(j/4,color));
+  ['#514d59','#5d5865','#504d58','#5a5562','#4b4853'].forEach((color,j)=>foil.addColorStop(j/4,color));
   ctx.fillStyle=foil;
   ctx.fillRect(0,0,width,height);
-  ctx.fillStyle='#4a474519';
-  for(let y=0;y<height;y+=16)for(let x=0;x<width;x+=16){
-    ctx.fillRect(x+y%32/2,y,4,4);
+  ctx.fillStyle='#fff8e912';
+  for(let y=0;y<height;y+=7)for(let x=0;x<width;x+=7){
+    ctx.fillRect(x+y%14/2,y,2,2);
   }
   ctx.textAlign='center';
-  ctx.fillStyle='#384658';
-  ctx.font='bold 40px monospace';
-  ctx.fillText('✦  0'+(i+1)+'  ✦',240,height/2+14);
+  ctx.fillStyle='#fffafa';
+  ctx.font='bold 33px Arial, sans-serif';
+  ctx.fillText('SCRATCH',160,354);
+  ctx.font='32px "Microsoft YaHei",sans-serif';
+  ctx.fillText('刮 开 有 奖',160,406);
   ctx.globalCompositeOperation='destination-out';
 }
 function reveal(card,i){
@@ -451,32 +457,42 @@ function reveal(card,i){
   card.silver.hidden=true;
   card.offer.setAttribute('aria-label','查看约会券，'+stories[i].title);
   const won=book.prizes.size===stories.length;
-  $('#prize').textContent=won?'全部中奖！三次约会都归你':'已收好 '+book.prizes.size+' 张，点开看看约会内容';
+  $('#prize').textContent=won?'全部中奖！三次约会都归你':'还剩 '+(stories.length-book.prizes.size)+' 格好运，继续刮吧';
+  $('.tap-hint').textContent='轻点已刮开的约会券，看看我们去哪儿';
   $('#album').classList.toggle('won',won);
   if(won)confetti();
 }
 function scratch(e,card,i){
   if(card.stroke?.id!==e.pointerId)return;
-  const {canvas,ctx,cells,stroke}=card,rect=canvas.getBoundingClientRect();
-  const x=(e.clientX-rect.left)*canvas.width/rect.width;
-  const y=(e.clientY-rect.top)*canvas.height/rect.height;
-  ctx.lineWidth=96;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(stroke.x??x,stroke.y??y);ctx.lineTo(x+.01,y);ctx.stroke();
-  if(x>=0&&x<480&&y>=0&&y<canvas.height)cells.add(Math.floor(x/40)+Math.floor(4*y/canvas.height)*12);
+  const {canvas,ctx,cells,stroke,silver}=card;
+  const x=e.offsetX*canvas.width/silver.clientWidth;
+  const y=e.offsetY*canvas.height/silver.clientHeight;
+  const dx=x-(stroke.x??x),dy=y-(stroke.y??y);
+  ctx.lineWidth=104;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-dx,y-dy);ctx.lineTo(x+.01,y);ctx.stroke();
+  // Sample the brush footprint between pointer events, including fast swipes.
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/16));
+  for(let n=0;n<=steps;n++){
+    const cx=(x-dx*n/steps)/16,cy=(y-dy*n/steps)/16;
+    for(let row=Math.max(0,Math.floor(cy-3));row<Math.min(46,cy+3);row++){
+      for(let col=Math.max(0,Math.floor(cx-3));col<Math.min(20,cx+3);col++){
+        if((row+.5-cy)**2+(col+.5-cx)**2<10.56)cells.add(row*20+col);
+      }
+    }
+  }
   stroke.x=x;stroke.y=y;
-  if(cells.size>=8){card.stroke=null;reveal(card,i)}
+  if(cells.size>=20*46*.42){card.stroke=null;reveal(card,i)}
 }
 stories.forEach((item,i)=>{
   const ticket=document.createElement('div');
   ticket.className='coupon';
-  ticket.innerHTML='<button class="offer"><span class="frame"></span><span class="stub"><small>DATE • 0'+(i+1)+'</small><b>'+item.title+'</b></span></button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
+  ticket.innerHTML='<button class="offer"><small>NO. 0'+(i+1)+'</small><b>'+item.title+'</b><span>约会券</span></button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
   $('.coupons').append(ticket);
   const offer=ticket.querySelector('button'),silver=ticket.querySelector('.silver');
   const canvas=silver.firstChild;
   const card={offer,silver,canvas,ctx:canvas.getContext('2d')};
   covers.push(card);
   offer.setAttribute('aria-label','刮开第'+(i+1)+'张约会券');
-  renderFrame(offer.firstChild,item);
   offer.onclick=e=>{
     if(e.detail && performance.now()-card.revealedAt<350)return;
     if(book.prizes.has(i))show(i);
@@ -494,7 +510,7 @@ stories.forEach((item,i)=>{
     if(Math.hypot(e.clientX-card.stroke.startX,e.clientY-card.stroke.startY)<9)reveal(card,i);
     card.stroke=null;
   };
-  silver.onpointercancel=()=>card.stroke=null;
+  silver.onpointercancel=silver.onlostpointercapture=()=>card.stroke=null;
 });
 function makeCake(){
   const ready=book.layers===3;
