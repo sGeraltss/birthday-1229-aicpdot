@@ -36,7 +36,7 @@ function route(){
   if(pageIndex>0)back.href='#'+chapters[pageIndex-1].id;
   document.body.classList.toggle('dark',['us','wish'].includes(chapters[pageIndex].id));
   window.scrollTo(0,0);
-  if(chapters[pageIndex].id==='album')requestAnimationFrame(syncDots);
+  enterChapter(chapters[pageIndex].id);
 }
 function turn(by){
   const next=chapters[pageIndex+by];
@@ -49,7 +49,7 @@ addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft')turn(-1);
 });
 $('main').addEventListener('touchstart',e=>{
-  gesture=e.touches.length===1&&!e.target.closest('.photos')?e.touches[0]:null;
+  gesture=e.touches.length===1&&!e.target.closest('[data-local]')?e.touches[0]:null;
 },{passive:true});
 $('main').addEventListener('touchend',e=>{
   if(!gesture||e.touches.length||window.visualViewport?.scale>1)return;
@@ -59,7 +59,7 @@ $('main').addEventListener('touchend',e=>{
 },{passive:true});
 history.scrollRestoration='manual';
 
-const album=$('.photos'),dots=$('.dots'),photo=$('#photo'),note=$('#note'),finale=$('#finale');
+const photo=$('#photo'),note=$('#note'),finale=$('#finale');
 let current=0,touchStart;
 function renderFrame(el,item){
   el.style.setProperty('--x',item.x);
@@ -75,44 +75,14 @@ function show(index){
   current=(index+stories.length)%stories.length;
   const item=stories[current];
   $('.large').classList.remove('portrait');
-  $('.controls').hidden=false;
+  $('.controls').hidden=book.prizes.size<2;
   renderFrame($('.large'),item);
   $('#caption').textContent=item.title;
   $('.caption p').textContent=item.text;
-  $('.controls span').textContent=(current+1)+' / '+stories.length;
+  $('.controls span').textContent='约会券 0'+(current+1);
   if(!photo.open)photo.showModal();
   photo.scrollTop=0;
 }
-stories.forEach((item,index)=>{
-  const card=document.createElement('button');
-  card.className='print';
-  card.innerHTML='<span class="frame"></span><span class="label"></span>';
-  card.lastChild.textContent=item.title;
-  renderFrame(card.firstChild,item);
-  card.onclick=()=>show(index);
-  album.append(card);
-  const dot=document.createElement('button');
-  dot.setAttribute('aria-label',item.title);
-  dot.onclick=()=>centerCard(index);
-  dots.append(dot);
-});
-function centerCard(index){
-  if(album.scrollWidth<=album.clientWidth)return;
-  const rect=album.children[index].getBoundingClientRect();
-  album.scrollBy({left:rect.left+rect.width/2-innerWidth/2,behavior:reduced.matches?'instant':'smooth'});
-}
-function syncDots(){
-  let delta=Infinity,index=0;
-  [...album.children].forEach((card,i)=>{
-    const rect=card.getBoundingClientRect(),d=Math.abs(rect.left+rect.width/2-innerWidth/2);
-    if(d<delta){delta=d;index=i}
-  });
-  [...dots.children].forEach((dot,i)=>dot.setAttribute('aria-pressed',i===index));
-}
-album.addEventListener('scroll',syncDots,{passive:true});
-addEventListener('resize',syncDots);
-syncDots();
-
 const moments={"1":["围巾里的冬天","围着棕色条纹围巾的你，和身后的我","你把下巴藏进围巾，我往你身后挤了挤。刚好，两个人都进了镜头。"],"2":["灯亮的时候","一串串小灯下的街头合影","我只拍进了半张脸。还好，你的笑一点也没落下。"],"3":["一人一杯","两杯饮料和桌边的我们","一杯黄的，一杯紫的。下次我还想问你，能不能尝一口你的？"],"4":["花束旁边的手","蓝白色的花束旁，我们的手紧扣在一起","本来想好好看看这束花。可每次翻到这里，我都会先看左下角。"],"5":["十二月二日","照片上印着十二月二日，我们脸贴着脸","相机记下了日期，我记得你笑起来，脸颊贴着我的感觉。"],"6":["小猫作证","我们一起摸着一只花猫，手指勾在一起","说好了一起摸猫，怎么摸着摸着，小指就勾到一起了？"],"7":["落叶旁的背影","夜里，路边的落叶和黑色羽绒服的背影","这张有点糊，连脸都没拍到。可一看见它，我就想起了那条路。"],"8":["同一把伞","雨夜的街边，握在一起的手和伞柄","手里又是伞，又是袋子，居然还给我留了个位置。"],"9":["你镜头里的我","俯拍的我戴着兜帽，站在湿漉漉的街边","帽子戴好了，手揣好了。怎么拍出来，腿就剩这么一点啦？"],"10":["我镜头里的你","戴着兜帽低着头的你","帽檐压得这么低，我还是一眼就认出了你。"],"11":["眼睛出卖了我们","暖光下戴着口罩的我们","口罩遮住了嘴角，可一看眼睛，就知道咱俩都在笑。"]}, snaps=all('.snap');
 let mode='',activeSnap=0,origin='';
 function enlarge(btn,title,text){
@@ -141,7 +111,7 @@ snaps.forEach((btn,i)=>btn.onclick=()=>{origin=location.hash;look(i)});
 function advance(by){
   if(mode==='couple')return;
   if(mode==='snap')look(activeSnap+by);
-  else show(current+by);
+  else { const open=stories.map((_,i)=>i).filter(i=>book.prizes.has(i)); show(open[(open.indexOf(current)+by+open.length)%open.length]); }
 }
 $('#next').onclick=()=>advance(1);
 $('#prev').onclick=()=>advance(-1);
@@ -155,10 +125,13 @@ photo.addEventListener('touchend',e=>{
 photo.onclose=()=>{
  if(mode==='snap'&&location.hash===origin){
    const leaf=snaps[activeSnap].closest('.page');
-   if(leaf.hidden)location.replace('#'+leaf.id);
-   else snaps[activeSnap].focus({preventScroll:true});
+   if(leaf.hidden){if(leaf.id==='hoods')book.frame=Number(snaps[activeSnap].dataset.pic)-9;location.replace('#'+leaf.id)}
+   else {
+     if(leaf.id==='hoods'){book.frame=Number(snaps[activeSnap].dataset.pic)-9;positionFilm()}
+     snaps[activeSnap].focus({preventScroll:true});
+   }
  }
- if(mode==='wish'&&chapters[pageIndex].id==='album')centerCard(current);
+
  mode='';
  photo.classList.remove('snapshot-view');
 };
@@ -178,11 +151,6 @@ for(const dlg of all('dialog')){
 }
 $('.envelope').onclick=$('#open').onclick=()=>{note.showModal();note.scrollTop=0};
 $('#toWish').onclick=()=>note.close();
-$('#candles').onclick=()=>{
-  $('#candles').classList.add('out');
-  clearTimeout(timer);
-  timer=setTimeout(celebrate,reduced.matches?0:950);
-};
 function celebrate(){
   const shower=$('.shower');
   shower.replaceChildren();
@@ -194,7 +162,7 @@ function celebrate(){
   finale.showModal();
 };
 finale.onclose=()=>$('#candles').classList.remove('out');
-$('#restart').onclick=()=>finale.close();
+$('#restart').onclick=()=>{resetBook();finale.close()};
 
 const sound=$('#sound'), player=$('#player'), audio=$('#localTrack'), hint=$('#trackHint');
 function syncMusic(){
@@ -236,9 +204,249 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!player.hidden){player.hidden=true;sound.focus()}
 });
 
-$('#begin').onclick=()=>{
+$('#begin').onclick=e=>{
+  if(!reduced.matches&&Element.prototype.animate){e.preventDefault();unwrap()}
   if(autoTried||!audio.paused)return;
   autoTried=true;
   audio.play().catch(()=>{syncMusic();audioNotice('轻点右上角的唱片播放音乐。')});
 };
+const book={look:'party',frame:0,prizes:new Set(),layers:0};
+const film=$('.film'),strip=$('.strip'),roll=$('#roll'),candles=$('#candles');
+const covers=[];
+let drag=null,ignoreClick=false,particlesTimer;
+function enterChapter(id){
+  gesture=null;
+  drag=null;
+  film.classList.remove('dragging');
+  clearTimeout(particlesTimer);
+  $('.confetti')?.remove();
+  if(id==='hoods')positionFilm();
+  if(id==='us')flyRoute();
+  if(id==='album')covers.forEach((card,i)=>{if(!book.prizes.has(i))coat(card,i)});
+  if(id==='wish')makeCake();
+}
+function flyRoute(){
+  const path=$('#voyage'),plane=$('.plane');
+  const distance=path.getTotalLength()*.465;
+  function place(t){
+    const at=path.getPointAtLength(t),next=path.getPointAtLength(t+1);
+    const angle=Math.atan2(next.y-at.y,next.x-at.x)*180/Math.PI;
+    plane.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+angle+')');
+  }
+  place(distance);
+  if(reduced.matches)return;
+  const start=performance.now();
+  function tick(now){
+    if($('#us').hidden)return;
+    const t=Math.min(1,(now-start)/2400);
+    place(distance*(1-(1-t)**2));
+    if(t<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function resetBook(){
+  costume('party');
+  book.frame=book.layers=0;
+  book.prizes.clear();
+  covers.forEach(({silver,offer},i)=>{
+    silver.hidden=false;
+    offer.setAttribute('aria-label','刮开第'+(i+1)+'张约会券');
+  });
+  $('#prize').textContent='刮一刮，或轻点银色区域';
+  $('#album').classList.remove('won');
+}
+function confetti(){
+  if(reduced.matches)return;
+  const field=document.createElement('div');
+  field.className='confetti';
+  field.setAttribute('aria-hidden','true');
+  for(let i=0;i<52;i++){
+    const bit=document.createElement('i');
+    bit.style.left=Math.random()*100+'%';
+    bit.style.animationDelay=Math.random()*.45+'s';
+    bit.style.setProperty('--color',['#c14030','#edb532','#6095ac','#94ac7a'][i%4]);
+    bit.style.setProperty('--dx',Math.random()*180-90+'px');
+    field.append(bit);
+  }
+  document.body.append(field);
+  particlesTimer=setTimeout(()=>field.remove(),2500);
+}
+function unwrap(){
+  if($('#wrapper'))return;
+  const wrapper=document.createElement('div');
+  wrapper.id='wrapper';
+  wrapper.inert=true;
+  wrapper.setAttribute('aria-hidden','true');
+  const edge=Array.from({length:63},(_,i)=>(50+Math.sin(i*1.32)*.6+Math.random()*1.1)+'% '+i/62*100+'%').join(',');
+  const home=$('#home');
+  for(const side of [-1,1]){
+    const sheet=home.cloneNode(true);
+    sheet.removeAttribute('id');
+    sheet.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    sheet.style.padding=getComputedStyle(home).padding;
+    sheet.style.height=home.offsetHeight+'px';
+    sheet.style.top=-scrollY+'px';
+    const x=side===1?100:0;
+    sheet.style.clipPath='polygon('+x+'% 0,'+edge+','+x+'% 100%)';
+    wrapper.append(sheet);
+  }
+  document.body.append(wrapper);
+  location.hash='studio';
+  const animations=[...wrapper.children].map((sheet,i)=>{
+    const dir=i?1:-1;
+    return sheet.animate([{transform:'none'},{transform:'translateX('+dir*70+'%) rotate('+dir*9+'deg)'}],
+      {delay:110,duration:725,easing:'cubic-bezier(.55,.03,.22,1)',fill:'both'}).finished;
+  });
+  Promise.allSettled(animations).then(()=>wrapper.remove());
+}
+$('.topper').append($('.doll').cloneNode(true));
+function costume(look){
+  book.look=look;
+  document.body.dataset.costume=look;
+  for(const btn of all('[data-look]'))btn.setAttribute('aria-pressed',btn.dataset.look===look);
+}
+all('[data-look]').forEach(btn=>btn.onclick=()=>{
+  costume(btn.dataset.look);
+  if(!reduced.matches)$('.portrait-bg .doll').animate([{scale:'.91'},{scale:'1.05'},{scale:'1'}],{duration:340});
+});
+function positionFilm(delta=0){
+  const step=$('.future').offsetWidth;
+  const max=step*3-strip.clientWidth;
+  const stops=[0,max/2,max];
+  film.style.setProperty('--shift',Math.min(max,Math.max(0,stops[book.frame]+delta))+'px');
+  roll.textContent=['向右拉，或轻点看下一张','再拉一下，看看最后一格','倒回去，再看一遍'][book.frame];
+  $('#pull').textContent=book.frame===2?'←':'→';
+  $('#pull').setAttribute('aria-label',book.frame===2?'倒回胶卷':'向右拉出下一格胶卷');
+  for(const btn of film.querySelectorAll('.snap')){
+    btn.tabIndex=Number(btn.dataset.pic)===9+Math.min(book.frame,1)?0:-1;
+  }
+}
+function wind(dir){
+  book.frame=Math.min(2,Math.max(0,book.frame+dir));
+  positionFilm();
+}
+$('#pull').onclick=roll.onclick=()=>wind(book.frame===2?-2:1);
+film.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  ignoreClick=false;
+  drag={id:e.pointerId,x:e.clientX};
+});
+film.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x;
+  if(Math.abs(dx)>6){
+    film.setPointerCapture(e.pointerId);
+    film.classList.add('dragging');
+    ignoreClick=true;
+  }
+  if(ignoreClick)positionFilm(dx);
+});
+function endDrag(e){
+  if(e.type==='lostpointercapture'&&e.target!==film)return;
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x;
+  drag=null;
+  film.classList.remove('dragging');
+  wind(e.type==='pointerup'&&Math.abs(dx)>film.clientWidth*.085?Math.sign(dx):0);
+}
+film.onpointerup=film.onpointercancel=film.onlostpointercapture=endDrag;
+film.addEventListener('click',e=>{
+  if(ignoreClick&&e.detail){e.preventDefault();e.stopPropagation();ignoreClick=false}
+},true);
+$('.reel').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.stopPropagation();e.preventDefault();wind(e.key==='ArrowRight'?1:-1);
+});
+addEventListener('resize',()=>{if(!$('#hoods').hidden)positionFilm()});
+$('main').addEventListener('touchcancel',()=>gesture=null);
+function coat(card,i){
+  const {canvas,ctx}=card;
+  card.cells=new Set();
+  card.stroke=null;
+  const width=canvas.width=480,height=canvas.height=Math.round(480*canvas.clientHeight/Math.max(1,canvas.clientWidth));
+  const foil=ctx.createLinearGradient(0,0,width,height);
+  ['#a0a5aa','#e9e7e3','#bdc3c8','#fcf8ef','#a3acb2'].forEach((color,j)=>foil.addColorStop(j/4,color));
+  ctx.fillStyle=foil;
+  ctx.fillRect(0,0,width,height);
+  ctx.fillStyle='#4a474519';
+  for(let y=0;y<height;y+=16)for(let x=0;x<width;x+=16){
+    ctx.fillRect(x+y%32/2,y,4,4);
+  }
+  ctx.textAlign='center';
+  ctx.fillStyle='#384658';
+  ctx.font='bold 40px monospace';
+  ctx.fillText('✦  0'+(i+1)+'  ✦',240,height/2+14);
+  ctx.globalCompositeOperation='destination-out';
+}
+function reveal(card,i){
+  if(book.prizes.has(i))return;
+  book.prizes.add(i);
+  card.revealedAt=performance.now();
+  card.silver.hidden=true;
+  card.offer.setAttribute('aria-label','查看约会券，'+stories[i].title);
+  const won=book.prizes.size===stories.length;
+  $('#prize').textContent=won?'全部中奖！三次约会都归你':'已收好 '+book.prizes.size+' 张，点开看看约会内容';
+  $('#album').classList.toggle('won',won);
+  if(won)confetti();
+}
+function scratch(e,card,i){
+  if(card.stroke?.id!==e.pointerId)return;
+  const {canvas,ctx,cells,stroke}=card,rect=canvas.getBoundingClientRect();
+  const x=(e.clientX-rect.left)*canvas.width/rect.width;
+  const y=(e.clientY-rect.top)*canvas.height/rect.height;
+  ctx.lineWidth=96;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(stroke.x??x,stroke.y??y);ctx.lineTo(x+.01,y);ctx.stroke();
+  if(x>=0&&x<480&&y>=0&&y<canvas.height)cells.add(Math.floor(x/40)+Math.floor(4*y/canvas.height)*12);
+  stroke.x=x;stroke.y=y;
+  if(cells.size>=8){card.stroke=null;reveal(card,i)}
+}
+stories.forEach((item,i)=>{
+  const ticket=document.createElement('div');
+  ticket.className='coupon';
+  ticket.innerHTML='<button class="offer"><span class="frame"></span><span class="stub"><small>DATE • 0'+(i+1)+'</small><b>'+item.title+'</b></span></button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
+  $('.coupons').append(ticket);
+  const offer=ticket.querySelector('button'),silver=ticket.querySelector('.silver');
+  const canvas=silver.firstChild;
+  const card={offer,silver,canvas,ctx:canvas.getContext('2d')};
+  covers.push(card);
+  offer.setAttribute('aria-label','刮开第'+(i+1)+'张约会券');
+  renderFrame(offer.firstChild,item);
+  offer.onclick=e=>{
+    if(e.detail && performance.now()-card.revealedAt<350)return;
+    if(book.prizes.has(i))show(i);
+    else reveal(card,i);
+  };
+  silver.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    silver.setPointerCapture(e.pointerId);
+    card.stroke={id:e.pointerId,startX:e.clientX,startY:e.clientY};
+    scratch(e,card,i);
+  };
+  silver.onpointermove=e=>scratch(e,card,i);
+  silver.onpointerup=e=>{
+    if(card.stroke?.id!==e.pointerId)return;
+    if(Math.hypot(e.clientX-card.stroke.startX,e.clientY-card.stroke.startY)<9)reveal(card,i);
+    card.stroke=null;
+  };
+  silver.onpointercancel=()=>card.stroke=null;
+});
+function makeCake(){
+  const ready=book.layers===3;
+  all('.tier').forEach((tier,i)=>{
+    tier.classList.toggle('waiting',i>=book.layers);
+    tier.classList.toggle('placed',i<book.layers);
+  });
+  $('.wick').hidden=!ready;
+  $('#finish').hidden=ready;
+  $('#cue').textContent=['点一下，贴上第一层祝福','再贴一层，抱抱你','最后一层，留给最甜的你','闭上眼睛许个愿，再轻点蛋糕吹灭蜡烛。'][book.layers];
+  candles.setAttribute('aria-label',ready?'吹灭蜡烛':'贴上第'+(book.layers+1)+'层祝福');
+}
+$('#finish').onclick=()=>{book.layers=3;makeCake();candles.focus({preventScroll:true})};
+candles.onclick=()=>{
+  if(candles.classList.contains('out'))return;
+  if(book.layers<3){book.layers++;makeCake();return}
+  candles.classList.add('out');
+  timer=setTimeout(celebrate,reduced.matches?0:800);
+};
+
 route();
