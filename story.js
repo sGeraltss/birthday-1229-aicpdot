@@ -18,6 +18,10 @@ chapters.forEach((page,i)=>{
 });
 function route(){
   clearTimeout(timer);
+  if(location.hash==='#close'||location.hash==='#little'){
+    book.frame=location.hash==='#little'?filmGroups[1].start:0;
+    history.replaceState(null,'','#hoods');
+  }
   all('dialog[open]').forEach(d=>d.close());
   $('#candles').classList.remove('out');
   player.hidden=true;
@@ -125,9 +129,10 @@ photo.addEventListener('touchend',e=>{
 photo.onclose=()=>{
  if(mode==='snap'&&location.hash===origin){
    const leaf=snaps[activeSnap].closest('.page');
-   if(leaf.hidden){if(leaf.id==='hoods')book.frame=Number(snaps[activeSnap].dataset.pic)-9;location.replace('#'+leaf.id)}
+   if(leaf.id==='hoods')book.frame=filmPhotos.indexOf(snaps[activeSnap]);
+   if(leaf.hidden)location.replace('#'+leaf.id);
    else {
-     if(leaf.id==='hoods'){book.frame=Number(snaps[activeSnap].dataset.pic)-9;positionFilm()}
+     if(leaf.id==='hoods')positionFilm();
      snaps[activeSnap].focus({preventScroll:true});
    }
  }
@@ -309,23 +314,36 @@ all('[data-look]').forEach(btn=>btn.onclick=()=>{
   costume(btn.dataset.look);
   if(!reduced.matches)$('.portrait-bg .doll').animate([{scale:'.91'},{scale:'1.05'},{scale:'1'}],{duration:340});
 });
+const filmPhotos=all('.strip .snap');
+const filmGroups=all('#hoods [data-first]').map(el=>({
+  el,start:filmPhotos.findIndex(btn=>btn.dataset.pic===el.dataset.first)
+}));
+const lastFrame=filmPhotos.length; // The last slot is an invitation for a future photo.
 function positionFilm(delta=0){
-  const step=$('.future').offsetWidth;
-  const max=step*3-strip.clientWidth;
-  const stops=[0,max/2,max];
-  film.style.setProperty('--shift',Math.min(max,Math.max(0,stops[book.frame]+delta))+'px');
-  roll.textContent=['向右拉，或轻点看下一张','再拉一下，看看最后一格','倒回去，再看一遍'][book.frame];
-  $('#pull').textContent=book.frame===2?'←':'→';
-  $('#pull').setAttribute('aria-label',book.frame===2?'倒回胶卷':'向右拉出下一格胶卷');
-  for(const btn of film.querySelectorAll('.snap')){
-    btn.tabIndex=Number(btn.dataset.pic)===9+Math.min(book.frame,1)?0:-1;
-  }
+  const slot=strip.children[book.frame];
+  const max=-strip.lastElementChild.offsetLeft;
+  const centered=(strip.clientWidth-slot.offsetWidth)/2-slot.offsetLeft;
+  const shift=Math.min(max,Math.max(0,centered));
+  film.style.setProperty('--shift',Math.min(max,Math.max(0,shift+delta))+'px');
+  if(delta)return;
+  const end=book.frame===lastFrame;
+  const count=n=>String(n).padStart(2,'0');
+  $('#counter').textContent=end?'下一张？':count(book.frame+1)+' / '+count(lastFrame);
+  $('#rewind').disabled=book.frame===0;
+  roll.textContent=end?'从头看':'下一张';
+  $('#pull').textContent=end?'←':'→';
+  $('#pull').setAttribute('aria-label',end?'倒回胶卷':'向右拉出下一格胶卷');
+  filmPhotos.forEach((btn,i)=>btn.tabIndex=i===book.frame?0:-1);
+  filmGroups.forEach(({el,start},i)=>{
+    el.hidden=book.frame<start||book.frame>=(filmGroups[i+1]?.start??Infinity);
+  });
 }
 function wind(dir){
-  book.frame=Math.min(2,Math.max(0,book.frame+dir));
+  book.frame=Math.min(lastFrame,Math.max(0,book.frame+dir));
   positionFilm();
 }
-$('#pull').onclick=roll.onclick=()=>wind(book.frame===2?-2:1);
+$('#rewind').onclick=()=>wind(-1);
+$('#pull').onclick=roll.onclick=()=>wind(book.frame===lastFrame?-lastFrame:1);
 film.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
   ignoreClick=false;
