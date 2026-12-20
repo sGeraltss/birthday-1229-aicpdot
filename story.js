@@ -38,7 +38,7 @@ function route(){
   }
   back.hidden=pageIndex===0;
   if(pageIndex>0)back.href='#'+chapters[pageIndex-1].id;
-  document.body.classList.toggle('dark',['us','wish'].includes(chapters[pageIndex].id));
+  document.body.classList.toggle('dark',['us','travel','wish'].includes(chapters[pageIndex].id));
   window.scrollTo(0,0);
   enterChapter(chapters[pageIndex].id);
 }
@@ -226,29 +226,77 @@ function enterChapter(id){
   clearTimeout(particlesTimer);
   $('.confetti')?.remove();
   if(id==='hoods')positionFilm();
-  if(id==='us')flyRoute();
+  cancelAnimationFrame(flightFrame);
+  if(id==='travel')flyRoute();
   if(id==='album')covers.forEach((card,i)=>{if(!book.prizes.has(i))coat(card,i)});
   if(id==='wish')makeCake();
 }
-function flyRoute(){
-  const path=$('#voyage'),plane=$('.plane');
-  const distance=path.getTotalLength()*.465;
-  function place(t){
-    const at=path.getPointAtLength(t),next=path.getPointAtLength(t+1);
-    const angle=Math.atan2(next.y-at.y,next.x-at.x)*180/Math.PI;
-    plane.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+angle+')');
-  }
-  place(distance);
-  if(reduced.matches)return;
-  const start=performance.now();
-  function tick(now){
-    if($('#us').hidden)return;
-    const t=Math.min(1,(now-start)/2400);
-    place(distance*(1-(1-t)**2));
-    if(t<1)requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
+let flightFrame=0,flightLegs;
+const world=$('.world'),plane=$('.airliner'),replay=$('#replayFlight');
+function mapPin(point){
+  const pin=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  pin.setAttribute('cx',point.x);
+  pin.setAttribute('cy',point.y);
+  pin.setAttribute('r',16);
+  $('.destinations').append(pin);
+  return pin;
 }
+function prepareFlight(){
+  let distance=0;
+  const legs=all('.routes path').map((path,i)=>{
+    const length=path.getTotalLength();
+    const rim=path.cloneNode();
+    rim.setAttribute('class','rim');
+    path.before(rim);
+    if(i===0)mapPin(path.getPointAtLength(0));
+    // Only pin actual stops, leaving the heart over the ocean unobstructed.
+    const pin=[0,1,2,5,6].includes(i)?mapPin(path.getPointAtLength(length)):null;
+    const start=distance;
+    distance+=length;
+    return {start,end:distance,length,path,rim,pin};
+  });
+  return {legs,distance};
+}
+function flyRoute(skip=false){
+  cancelAnimationFrame(flightFrame);
+  if(!flightLegs)flightLegs=prepareFlight();
+  const {legs,distance}=flightLegs;
+  const start=performance.now();
+  const zoom=world.clientWidth<510 ? .78 : .32;
+  replay.hidden=reduced.matches;
+  replay.lastChild.textContent=skip?'再飞一次':'查看全程';
+  const ease=t=>t*t*(3-2*t);
+  function tick(now){
+    const t=skip||reduced.matches?1:Math.min(1,Math.max(0,(now-start)/10400));
+    const traveled=distance*(t*.72+ease(t)*.28);
+    for(const leg of legs){
+      const drawn=traveled>=leg.end?leg.length:Math.max(0,traveled-leg.start);
+      if(leg.drawn===drawn)continue;
+      leg.drawn=drawn;
+      for(const line of [leg.path,leg.rim]){
+        line.style.strokeDasharray=drawn+' '+(leg.length+1);
+        line.style.visibility=drawn?'visible':'hidden';
+      }
+      if(leg.pin)leg.pin.style.visibility=traveled>=leg.end?'visible':'hidden';
+      leg.path.classList.toggle('closed',traveled>=leg.end);
+    }
+    const leg=legs.find(l=>l.end>=traveled)||legs[legs.length-1];
+    const d=traveled-leg.start;
+    const at=leg.path.getPointAtLength(d);
+    const prev=leg.path.getPointAtLength(Math.max(0,d-3));
+    const next=leg.path.getPointAtLength(Math.min(leg.length,d+3));
+    const angle=Math.atan2(next.y-prev.y,next.x-prev.x)*180/Math.PI;
+    plane.setAttribute('transform','translate('+at.x+' '+at.y+') rotate('+angle+')');
+    // Keep the airplane in view while panning, then reveal the complete route.
+    const extra=zoom*ease(Math.min(1,t*9,(1-t)*7));
+    world.style.transform='translate('+(-100*extra*at.x/1586)+'%,'+(-100*extra*at.y/992)+'%) scale('+(1+extra)+')';
+    if(t<1)flightFrame=requestAnimationFrame(tick);
+    else {flightFrame=0;replay.lastChild.textContent='再飞一次'}
+  }
+  tick(start);
+}
+replay.onclick=()=>flyRoute(Boolean(flightFrame));
+reduced.addEventListener('change',()=>{if(!$('#travel').hidden)flyRoute()});
 function resetBook(){
   costume('party');
   book.frame=book.layers=0;

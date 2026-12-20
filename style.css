@@ -316,7 +316,6 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 .stickers button{display:grid;place-items:center;width:clamp(56px,6vw,82px);aspect-ratio:1;grid-template-rows:100%;grid-template-columns:100%;background:#fffdf5;border-radius:50%;transform:rotate(-7deg);box-shadow:1px 3px 4px #37200b2e;transition:.2s;border:2px dashed #ad9e8166}
 .stickers [aria-pressed=true]{transform:translateY(-5px) rotate(5deg);border-color:var(--red);background:#fff1d1}
 .stickers svg,.stickers img{width:76%;height:78%;object-fit:contain}
-.flight{width:182%;height:auto;pointer-events:none;position:absolute;top:-5%;left:-41%;overflow:visible;transform:rotate(-6deg)}
 #couple:before{background:radial-gradient(circle at 32% 27%,#ffb49d,#c02c20 36%,#832216 71%);width:1.3rem;height:1.3rem;border-radius:50%;left:48%;top:-.1rem;box-shadow:2px 5px 4px #1f17188a}
 .boarding{display:inline-flex;background:var(--paper-bg);color:var(--ink);text-shadow:none;font:1.42rem/1.6 var(--hand);box-shadow:2px 5px 12px #05181875;transform:rotate(-3deg);border-radius:5px;transition:.3s}
 .boarding small{display:block;font:bold .69rem/1.6 monospace;letter-spacing:.12em}
@@ -395,7 +394,6 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
  #studio h2{font-size:clamp(1.8rem,8vw,2.5rem)}
  #studio p{margin:.45rem auto;font-size:.97rem}
  .stickers{margin:1rem auto 1.4rem}
- .flight{width:176%;left:-38%}
  #studio .spread{gap:2.6svh}
  .reel{width:min(92vw,48svh)}
  #hoods .film .snap,.future{flex-basis:80%}
@@ -474,3 +472,78 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
  #album.won #prize{font-size:1.2rem}
 }
 @media(prefers-reduced-motion:reduce){.confetti{display:none}}
+
+/* A folded travel map in the birthday scrapbook */
+#travel{
+  color:#fff5d9;
+  background:radial-gradient(ellipse at 34% 44%,#1b5662bb,transparent 70%),
+    repeating-linear-gradient(90deg,#ffe3a50a 0 1px,transparent 1px 50px),
+    repeating-linear-gradient(#ffe3a50a 0 1px,transparent 1px 50px),
+    linear-gradient(#092632f7,#081f2afa),url(paper.webp) center/550px;
+}
+.journey{
+  display:grid;width:min(93vw,1550px);grid-template-columns:60% 40%;
+  grid-template-areas:"atlas message" "replay message";grid-template-rows:auto min-content;
+  text-align:center;align-items:center;
+}
+.travel-message{grid-area:message}
+.atlas{grid-area:atlas;position:relative;margin:1.4rem auto;width:min(95%,88svh);
+  transform:rotate(-2deg);padding:clamp(5px,.65vw,12px);background:var(--paper-bg);
+  box-shadow:1px 3px 2px #0004,6px 18px 32px #05121988}
+.atlas:before,.atlas:after{content:'';position:absolute;width:19%;height:7%;z-index:1;
+  background:repeating-linear-gradient(90deg,#fff2cd40 0 3px,transparent 3px 6px),#e2c591ce;
+  box-shadow:0 2px 3px #2511013b;left:-5%;top:2%;transform:rotate(-34deg);pointer-events:none}
+.atlas:after{left:auto;top:auto;right:-5%;bottom:2%;transform:rotate(-37deg)}
+.map-edge,.world{position:relative;aspect-ratio:1586/992;width:100%}
+.map-edge{overflow:hidden;background:#173742}
+.world{transform-origin:0 0}
+.world img,.itinerary{display:block;position:absolute;inset:0;width:100%;height:100%}
+.world img{filter:brightness(.84) saturate(.84)}
+.itinerary{pointer-events:none}
+.routes path{stroke:#ec3f2b;stroke-width:10;fill:none}
+.routes .rim{stroke:#ffedbd;stroke-width:16}
+.routes .ocean-heart.closed{fill:#e5362b66;transition:fill .65s}
+.airliner{filter:drop-shadow(3px 7px 4px #031829ae)}
+.destinations circle{fill:#c12720;stroke:#fff1bf;stroke-width:6}
+.travel-title{grid-area:title;align-self:end}
+.flight-no{font:bold clamp(.7rem,1.05vw,1rem) monospace;letter-spacing:.17em;color:#efc87f;margin-bottom:1rem}
+.flight-no span{margin:0 .5em}
+.travel-title h2{font-size:clamp(2rem,4.25vw,4.9rem);letter-spacing:.04em;text-shadow:0 3px 7px #001925}
+.travel-note{grid-area:note;align-self:start}
+.travel-note p{font:clamp(1rem,1.36vw,1.4rem)/2.05 "KaiTi","STKaiti",serif;letter-spacing:.04em;margin:1em 0}
+.travel-note p+p{color:#ffda91;margin:1em 0 2em}
+#replayFlight{grid-area:replay;margin:auto;display:flex;align-items:center;gap:.55rem;
+  min-height:44px;padding:.5rem 1rem;letter-spacing:.07em;color:#f8d99d;font-size:.96rem}
+#replayFlight:hover{color:white}
+#replayFlight svg{width:1.18rem;height:1.18rem}
+@media(max-width:880px) and (orientation:portrait),(max-aspect-ratio:1/1){
+  #travel{padding:4.3rem 0 3.6rem}
+  .travel-message{display:contents}
+  .journey{width:100%;grid-template-columns:100%;grid-template-areas:"title" "atlas" "replay" "note"}
+  .atlas{width:min(88vw,54svh);margin:3.3svh auto 1.5svh}
+  .flight-no{margin-bottom:.45rem}
+  .travel-title h2{font-size:clamp(2rem,9.2vw,3.6rem)}
+  .travel-note p{font-size:clamp(.9rem,4vw,1.22rem);margin:.75rem 0;line-height:1.95}
+  .travel-note p+p{margin:0 0 1.6rem}
+}
+@media(orientation:portrait) and (max-height:710px){
+  #travel{padding:4rem 0 3.1rem}
+  .atlas{width:min(86vw,45svh);margin:1rem auto .3rem}
+  .travel-title h2{font-size:1.85rem}
+  .flight-no{font-size:.63rem;margin-bottom:.2rem}
+  .travel-note p{line-height:1.65;margin:.3rem auto;font-size:.89rem}
+  .travel-note p+p{margin-bottom:1rem}
+}
+@media(orientation:landscape) and (max-width:950px){
+  .journey{grid-template-columns:52% 48%;width:96vw}
+  .travel-note p{font-size:clamp(.81rem,1.8vw,1rem);letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #travel{padding:3.5rem 0 2.7rem}
+  .atlas{margin:.55rem auto;width:min(91%,83svh)}
+  .travel-title h2{font-size:1.7rem}
+  .flight-no{margin-bottom:.25rem}
+  .travel-note p{margin:.55rem auto;line-height:1.65}
+  .travel-note p+p{margin-bottom:1rem}
+  .travel-note .ticket{font-size:.95rem}
+}
