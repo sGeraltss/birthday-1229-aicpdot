@@ -453,6 +453,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
  .parcel:before{left:-19%;right:-17%}
 }
 @media(max-height:700px) and (orientation:portrait){
+ #hoods .reel{width:42svh}
  .booth{width:32svh}
  #studio .script{display:none}
  #studio,#wish{padding:4rem 0 3.1rem}
@@ -480,7 +481,10 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-height:620px) and (orientation:portrait){
  #us .snapshot{width:24svh;margin:.25rem auto}
  #us h2{font-size:1.65rem}
- #hoods .reel{width:40svh}
+ #hoods .reel{width:36svh}
+ #hoods .film-controls button{min-width:4rem;padding-inline:.25rem}
+ #hoods #counter{white-space:nowrap;font-size:.83rem}
+ #hoods [data-first="1"] p{font-size:.88rem;line-height:1.65}
  #letter .envelope{margin:5.2rem auto 2.4rem}
  #wish #candles{width:48svh}
  #cue{font-size:.9rem}
