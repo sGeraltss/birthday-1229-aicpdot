@@ -112,8 +112,21 @@ function look(i){
   enlarge(btn,item[0],item[2]);
 }
 snaps.forEach((btn,i)=>btn.onclick=()=>{origin=location.hash;look(i)});
+// Keep the table's photo sequence separate from the original album.
+const dishes=all('#meals .dish');
+let activeDish=0;
+function viewDish(index){
+  mode='dish';
+  activeDish=(index+dishes.length)%dishes.length;
+  const dish=dishes[activeDish];
+  photo.classList.add('snapshot-view');
+  $('.controls span').textContent=(activeDish+1)+' / '+dishes.length;
+  enlarge(dish,dish.querySelector('span').textContent,dish.dataset.note);
+}
+dishes.forEach((dish,i)=>dish.onclick=()=>viewDish(i));
 function advance(by){
   if(mode==='couple')return;
+  if(mode==='dish')return viewDish(activeDish+by);
   if(mode==='snap')look(activeSnap+by);
   else { const open=stories.map((_,i)=>i).filter(i=>book.prizes.has(i)); show(open[(open.indexOf(current)+by+open.length)%open.length]); }
 }
