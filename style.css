@@ -195,7 +195,6 @@ header{padding:.7rem 3%}
 }
 
 .leaf{--accent:#a6332d;padding-block:4.9rem 4.2rem;background:linear-gradient(90deg,#ac77470b,transparent 20%),var(--paper-bg)}
-#rain{background:repeating-linear-gradient(0deg,#43698810 0 1px, transparent 1px 29px),repeating-linear-gradient(90deg,#43698810 0 1px, transparent 1px 29px),var(--paper-bg)}
 .layout{width:min(91vw,1360px);display:grid;grid-template-columns:55% 45%;align-items:center}
 .keepsakes{position:relative;width:min(96%,74svh);aspect-ratio:1;margin:auto;isolation:isolate;container-type:inline-size}
 .snap{position:absolute;display:block;padding:1.55%;background:#fffdf7;box-shadow:0 1px 2px #38221126,1px 5px 11px #38221126,5px 14px 25px #38221113;transform:rotate(var(--r));transition:transform .24s}
@@ -208,9 +207,6 @@ header{padding:.7rem 3%}
 .snap:nth-child(2){right:3%;top:2%;width:39%;--r:7deg}
 .snap:nth-child(3){right:4%;bottom:1%;width:40%;--r:-3deg}
 .doodle{position:absolute;width:12%;height:12%;color:var(--red);bottom:4%;left:7%;transform:rotate(14deg);pointer-events:none}
-#rain .snap:first-child{width:55%;left:3%;top:5%}
-#rain .snap:nth-child(2){top:33%;right:2%;width:42%}
-#rain .doodle{top:12%;left:74%}
 #bloom .snap{width:93%;top:10%;left:3.5%;padding:2%;--r:-3deg}
 #bloom .snap:before{width:25%}
 #bloom .doodle{left:2%;bottom:12%;width:15%;height:15%;transform:rotate(-16deg);filter:drop-shadow(1px 1px 0 white)}

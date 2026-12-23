@@ -18,8 +18,9 @@ chapters.forEach((page,i)=>{
 });
 function route(){
   clearTimeout(timer);
-  if(location.hash==='#close'||location.hash==='#little'){
-    book.frame=location.hash==='#little'?filmGroups[1].start:0;
+  const legacyPhoto={'#close':'1','#little':'6','#rain':'8'}[location.hash];
+  if(legacyPhoto){
+    book.frame=filmGroups.find(group=>group.el.dataset.first===legacyPhoto).start;
     history.replaceState(null,'','#hoods');
   }
   all('dialog[open]').forEach(d=>d.close());
