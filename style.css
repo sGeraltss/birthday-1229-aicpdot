@@ -388,20 +388,26 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
  box-shadow:1px 2px 4px #40261630,3px 8px 16px #40261625;transform:rotate(var(--tilt));
  transition:transform .22s;line-height:1}
 .dish img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-.dish span{display:block;padding-top:1.4cqw;font:4cqw/1.5 var(--hand);white-space:nowrap}
-.dish:first-of-type{width:50%;left:4%;top:4%;--tilt:-5deg}
+.dish:first-of-type{width:51%;left:4%;top:7%;--tilt:-5deg}
 .dish:not(:first-of-type){width:40%;padding:1.2cqw}
-.dish:not(:first-of-type) img{aspect-ratio:1.55}
-.dish:not(:first-of-type) span{font-size:3.6cqw;padding-top:.65cqw}
+.dish:not(:first-of-type) img{aspect-ratio:1.28}
 .dish:nth-of-type(2){right:4%;top:25%;--tilt:5deg}
 .dish:last-of-type{right:7%;bottom:1%;--tilt:-4deg}
-.banquet .dish:first-of-type{width:61%;left:1%;top:3%;--tilt:-4deg}
+.banquet .dish:first-of-type{width:61%;left:1%;top:7%;--tilt:-4deg}
 .banquet .dish:first-of-type img{aspect-ratio:1.71}
 .banquet .dish:nth-of-type(2){left:6%;top:55%;--tilt:4deg}
 .banquet .dish:last-of-type{right:4%;bottom:12%;--tilt:6deg}
 .banquet .dish:last-of-type img{aspect-ratio:1}
 .tabletop:has(.banquet:not([hidden])) .guest-check{right:5%}
 .tabletop:has(.banquet:not([hidden])) .rice-pair{left:40%;bottom:-3%;width:27%}
+#photo.dish-view{background:transparent;overflow:hidden}
+#photo.dish-view .large img{width:auto;height:auto;max-width:94vw;max-height:92svh}
+#photo.dish-view .caption{position:absolute;inset:50% .5rem auto;width:auto;padding:0;transform:translateY(-50%);pointer-events:none}
+.dish-view .caption :is(h3,p,span){display:none}
+#photo.dish-view .controls button{pointer-events:auto;display:flex;align-items:center;justify-content:center;
+ width:42px;min-width:0;height:42px;border-radius:50%;padding:0;background:#101c2666;color:white;font-size:0}
+.dish-view .controls button:after{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateX(-2px) rotate(-45deg)}
+.dish-view #prev:after{transform:translateX(2px) rotate(135deg)}
 .dish:before{content:"";position:absolute;width:40%;height:6%;left:30%;top:-2.4%;transform:rotate(-6deg);
  background:repeating-linear-gradient(45deg,#e5c997c9 0 5px,#e6bb76ba 5px 9px);clip-path:polygon(0 0,100% 1%,98% 24%,100% 42%,99% 75%,100% 100%,0 100%,1% 68%,0 34%,2% 24%)}
 .dish:last-of-type:before{background:repeating-linear-gradient(90deg,#42627e9c 0 4px,#789dadad 4px 8px);transform:rotate(4deg)}

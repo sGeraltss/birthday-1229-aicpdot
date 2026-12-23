@@ -147,9 +147,11 @@ function viewDish(index){
   activeDish=(index+dishes.length)%dishes.length;
   const dish=dishes[activeDish];
   if(!courses[courseIndex].contains(dish))serve(courses.indexOf(dish.closest('.course')));
-  photo.classList.add('snapshot-view');
-  $('.controls span').textContent=(activeDish+1)+' / '+dishes.length;
-  enlarge(dish,dish.querySelector('span').textContent,dish.dataset.note);
+  photo.classList.add('snapshot-view','dish-view');
+  photo.removeAttribute('aria-labelledby');
+  photo.setAttribute('aria-label','用餐照片，第'+(activeDish+1)+'张，共'+dishes.length+'张');
+  $('.controls span').textContent='';
+  enlarge(dish,'','');
 }
 dishes.forEach((dish,i)=>dish.onclick=()=>viewDish(i));
 function advance(by){
@@ -180,7 +182,9 @@ photo.onclose=()=>{
  }
 
  mode='';
- photo.classList.remove('snapshot-view');
+ photo.classList.remove('snapshot-view','dish-view');
+ photo.removeAttribute('aria-label');
+ photo.setAttribute('aria-labelledby','caption');
 };
 $('#couple').onclick=()=>{mode='couple';enlarge($('#couple'),'你和我','以后的每个生日，都会有我')};
 document.addEventListener('keydown',e=>{
