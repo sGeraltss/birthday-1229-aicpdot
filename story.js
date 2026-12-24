@@ -2,7 +2,8 @@ const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const stories = [
-  {title:'一起去看海',alt:'晚霞下的海浪和沙滩上的爱心',text:'等太阳一点一点落进海里，我们就光着脚，沿着浪花走到天黑。',x:'151.33%'},
+  // 重庆原味老火锅 · https://www.ywxsj.com/uploads/20260410/e5281b2c97c45802992b83ea7b1c13aa.webp
+  {title:'徐升记火锅',alt:'徐升记重庆原味老火锅，红汤翻滚，四周铺满红辣椒',src:'xushengji.webp',text:'',label:''},
   {title:'分一块蛋糕',alt:'插着生日蜡烛的草莓蛋糕',text:'你负责闭上眼睛许愿，我负责举稳手机，拍下你睁开眼笑的那一秒。',x:'50%'},
   {title:'等一场初雪',alt:'路灯照亮了铺满初雪的小路',text:'下雪那天，想和你绕一点远路。两个人的手，揣在同一个口袋里。',x:'-51.33%'}
 ];
@@ -69,10 +70,10 @@ history.scrollRestoration='manual';
 const photo=$('#photo'),note=$('#note'),finale=$('#finale');
 let current=0,touchStart;
 function renderFrame(el,item){
-  el.style.setProperty('--x',item.x);
+  el.classList.toggle('portrait',Boolean(item.src));
+  el.style.setProperty('--x',item.x||'');
   const image=new Image();
-  image.loading='lazy';
-  image.src='wishes.webp';
+  image.src=item.src||'wishes.webp';
   image.alt=item.alt;
   image.draggable=false;
   el.replaceChildren(image);
@@ -81,12 +82,11 @@ function show(index){
   mode='wish';
   current=(index+stories.length)%stories.length;
   const item=stories[current];
-  $('.large').classList.remove('portrait');
   $('.controls').hidden=book.prizes.size<2;
   renderFrame($('.large'),item);
   $('#caption').textContent=item.title;
   $('.caption p').textContent=item.text;
-  $('.controls span').textContent='约会券 0'+(current+1);
+  $('.controls span').textContent=item.label===''?'':'约会券 0'+(current+1);
   if(!photo.open)photo.showModal();
   photo.scrollTop=0;
 }
@@ -528,7 +528,8 @@ function scratch(e,card,i){
 stories.forEach((item,i)=>{
   const ticket=document.createElement('div');
   ticket.className='coupon';
-  ticket.innerHTML='<button class="offer"><small>NO. 0'+(i+1)+'</small><b>'+item.title+'</b><span>约会券</span></button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
+  const label=item.label??'约会券';
+  ticket.innerHTML='<button class="offer"><small>NO. 0'+(i+1)+'</small><b>'+item.title+'</b>'+(label?'<span>'+label+'</span>':'')+'</button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
   $('.coupons').append(ticket);
   const offer=ticket.querySelector('button'),silver=ticket.querySelector('.silver');
   const canvas=silver.firstChild;
