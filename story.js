@@ -3,9 +3,9 @@ const all = s => [...document.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const stories = [
   // 重庆原味老火锅 · https://www.ywxsj.com/uploads/20260410/e5281b2c97c45802992b83ea7b1c13aa.webp
-  {title:'徐升记火锅',alt:'徐升记重庆原味老火锅，红汤翻滚，四周铺满红辣椒',src:'xushengji.webp',text:'',label:''},
-  {title:'分一块蛋糕',alt:'插着生日蜡烛的草莓蛋糕',text:'你负责闭上眼睛许愿，我负责举稳手机，拍下你睁开眼笑的那一秒。',x:'50%'},
-  {title:'等一场初雪',alt:'路灯照亮了铺满初雪的小路',text:'下雪那天，想和你绕一点远路。两个人的手，揣在同一个口袋里。',x:'-51.33%'}
+  {title:'徐升记火锅',alt:'徐升记重庆原味老火锅，红汤翻滚，四周铺满红辣椒',src:'xushengji.webp',text:''},
+  {title:'源麦甜',alt:'插着生日蜡烛的草莓蛋糕',text:'你负责闭上眼睛许愿，我负责举稳手机，拍下你睁开眼笑的那一秒。',x:'50%'},
+  {title:'我的终身使用权',breakAt:2,alt:'路灯照亮了铺满初雪的小路',text:'下雪那天，想和你绕一点远路。两个人的手，揣在同一个口袋里。',x:'-51.33%'}
 ];
 
 const chapters=all('.page'),nav=$('nav'),back=$('.back');
@@ -86,7 +86,7 @@ function show(index){
   renderFrame($('.large'),item);
   $('#caption').textContent=item.title;
   $('.caption p').textContent=item.text;
-  $('.controls span').textContent=item.label===''?'':'约会券 0'+(current+1);
+  $('.controls span').textContent='约会券 0'+(current+1);
   if(!photo.open)photo.showModal();
   photo.scrollTop=0;
 }
@@ -528,8 +528,8 @@ function scratch(e,card,i){
 stories.forEach((item,i)=>{
   const ticket=document.createElement('div');
   ticket.className='coupon';
-  const label=item.label??'约会券';
-  ticket.innerHTML='<button class="offer"><small>NO. 0'+(i+1)+'</small><b>'+item.title+'</b>'+(label?'<span>'+label+'</span>':'')+'</button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
+  const title=item.breakAt?item.title.slice(0,item.breakAt)+'<br>'+item.title.slice(item.breakAt):item.title;
+  ticket.innerHTML='<button class="offer"><small>NO. 0'+(i+1)+'</small><b>'+title+'</b><span>约会券</span></button><div class="silver" aria-hidden="true"><canvas></canvas></div>';
   $('.coupons').append(ticket);
   const offer=ticket.querySelector('button'),silver=ticket.querySelector('.silver');
   const canvas=silver.firstChild;
