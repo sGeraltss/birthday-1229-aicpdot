@@ -570,7 +570,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
  #hoods .reel{width:36svh}
  #hoods .film-controls button{min-width:4rem;padding-inline:.25rem}
  #hoods #counter{white-space:nowrap;font-size:.83rem}
- #hoods [data-first="1"] p{font-size:.88rem;line-height:1.65}
+ #hoods .entry p{font-size:.88rem;line-height:1.65}
  #letter .envelope{margin:5.2rem auto 2.4rem}
  #wish #candles{width:48svh}
  #cue{font-size:.9rem}

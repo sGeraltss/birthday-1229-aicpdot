@@ -20,7 +20,7 @@ function route(){
   clearTimeout(timer);
   const legacyPhoto={'#close':'1','#little':'6','#rain':'8'}[location.hash];
   if(legacyPhoto){
-    book.frame=filmGroups.find(group=>group.el.dataset.first===legacyPhoto).start;
+    book.frame=filmPhotos.findIndex(btn=>btn.dataset.pic===legacyPhoto);
     history.replaceState(null,'','#hoods');
   }
   all('dialog[open]').forEach(d=>d.close());
@@ -416,9 +416,6 @@ all('[data-look]').forEach(btn=>btn.onclick=()=>{
   if(!reduced.matches)$('.portrait-bg .doll').animate([{scale:'.91'},{scale:'1.05'},{scale:'1'}],{duration:340});
 });
 const filmPhotos=all('.strip .snap');
-const filmGroups=all('#hoods [data-first]').map(el=>({
-  el,start:filmPhotos.findIndex(btn=>btn.dataset.pic===el.dataset.first)
-}));
 const lastFrame=filmPhotos.length; // The last slot is an invitation for a future photo.
 function positionFilm(delta=0){
   const slot=strip.children[book.frame];
@@ -435,9 +432,6 @@ function positionFilm(delta=0){
   $('#pull').textContent=end?'←':'→';
   $('#pull').setAttribute('aria-label',end?'倒回胶卷':'向右拉出下一格胶卷');
   filmPhotos.forEach((btn,i)=>btn.tabIndex=i===book.frame?0:-1);
-  filmGroups.forEach(({el,start},i)=>{
-    el.hidden=book.frame<start||book.frame>=(filmGroups[i+1]?.start??Infinity);
-  });
 }
 function wind(dir){
   book.frame=Math.min(lastFrame,Math.max(0,book.frame+dir));
