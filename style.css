@@ -318,7 +318,11 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 .doll>*{position:absolute}
 .doll .hat{width:23%;top:1%}
 .doll .royal{width:23%;height:16%;left:36%;top:14%;transform:rotate(7deg)}
-.doll .shades{width:22%;height:11%;left:37%;top:33%;transform:rotate(7deg)}
+.doll .shades{width:24%;height:12.4%;left:37%;top:32%;transform:rotate(7deg)}
+@media(prefers-reduced-motion:no-preference){
+ .party-glint{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+ @keyframes twinkle{0%,58%,100%{transform:scale(.75);opacity:.8}76%{transform:scale(1.24) rotate(15deg);opacity:1}}
+}
 .doll .royal,.doll .shades,[data-costume=princess] .doll .hat{display:none}
 [data-costume=princess] .doll .royal,[data-costume=cool] .doll .shades{display:block}
 .portrait-bg>svg{position:absolute;right:9%;top:36%;color:#a4322a;width:15%;height:15%;transform:rotate(14deg)}
