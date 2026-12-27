@@ -366,6 +366,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #candles{isolation:isolate;width:min(87vw,53svh,435px);aspect-ratio:1.04;container-type:inline-size;position:relative;margin:1rem auto;filter:drop-shadow(0 9px 12px #24060563)}
 #candles:before{content:"";position:absolute;bottom:0;left:0;width:100%;height:10%;background:linear-gradient(#f0c677,#fff5ce 65%,#b86e32);border-radius:50%;box-shadow:0 3px 0 #98472a}
 .tier{position:absolute;bottom:5%;left:5%;width:90%;height:19%;display:grid;place-items:center;font:5.6cqw var(--hand);color:#45252a;background:linear-gradient(var(--tint),var(--tint)),var(--paper-bg);--tint:#c5acd3bb;transform:rotate(1deg);clip-path:polygon(0 6%,7% 3%,9% 7%,13% 4%,17% 6%,25% 1%,32% 5%,39% 2%,47% 5%,54% 1%,65% 4%,78% 1%,86% 5%,94% 2%,100% 6%,99% 21%,100% 50%,99% 67%,100% 94%,91% 98%,87% 96%,81% 99%,72% 95%,61% 99%,53% 95%,38% 100%,27% 95%,17% 99%,9% 96%,0 99%,1% 72%,0 58%,1% 20%);transition:opacity .3s}
+.tier>span{padding-top:1.4cqw;line-height:1.2;text-align:center}
 .tier:nth-of-type(4){width:74%;bottom:22%;left:12%;--tint:#ffb3acdb;transform:rotate(-2deg)}
 .tier:nth-of-type(5){width:57%;bottom:39%;left:23%;--tint:#f9d26ace;transform:rotate(2deg)}
 .tier.waiting{opacity:.32;color:transparent}
