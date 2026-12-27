@@ -8,9 +8,9 @@
 .fold:after{background:linear-gradient(#fff4dc,#f5d8ac);clip-path:polygon(0 100%,50% 44%,100% 100%)}
 .seal{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);background:#b84d4c;border:4px double #e2856a;border-radius:50%;width:3.15rem;height:3.15rem;display:grid;place-items:center;box-shadow:1px 3px 6px #6a250f59}
 .seal svg{fill:#ffe1a8;stroke:none}
-@font-face{font-family:"Ma Shan Zheng";src:url(mashanzheng.woff2?v=23e) format("woff2");font-display:swap}
-/* Only the seven characters absent from Ma Shan Zheng. */
-@font-face{font-family:"Book Extras";src:url(extra.woff2) format("woff2");font-display:swap;unicode-range:U+B7,U+2039-203A,U+2190,U+2192,U+5586,U+7117}
+@font-face{font-family:"Ma Shan Zheng";src:url(mashanzheng.woff2?v=23f) format("woff2");font-display:swap}
+/* Only the eight characters absent from Ma Shan Zheng. */
+@font-face{font-family:"Book Extras";src:url(extra.woff2?v=23f) format("woff2");font-display:swap;unicode-range:U+B7,U+2039-203A,U+2190,U+2192,U+5586,U+7117,U+8DF6}
 :root{--paper:#f8f3e8;--ink:#1d385b;--red:#ad3429;--gold:#c2903e;--hand:"Ma Shan Zheng","Book Extras",KaiTi,serif;--paper-bg:linear-gradient(#faf6ee8c,#faf6ee8c),url(paper.webp) center/640px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -123,9 +123,12 @@ dialog::backdrop{background:#151510bf;backdrop-filter:blur(8px)}
 .caption p{margin:.5rem 0}
 h3{font:1.8rem/1.35 var(--hand)}
 .controls button{padding:.65rem 0}
-#note{width:36rem;color:#32251e;padding:0 clamp(1.5rem,4vw,3.3rem) 2rem}
+#note{--gutter:clamp(1.5rem,4vw,3.3rem);width:36rem;color:#32251e;padding:0 var(--gutter) 2rem}
 #note .close{position:sticky;float:right;top:.75rem;margin:.75rem -1rem 0 0;color:#423853;background:#eee1ca}
-article{padding-top:2.5rem;line-height:1.95;letter-spacing:.04em}
+article{line-height:1.95;letter-spacing:.04em}
+#note h3{position:sticky;top:0;z-index:1;margin:0 calc(-1 * var(--gutter));padding:1.25rem var(--gutter) .65rem;background:var(--paper-bg);font-size:min(1.8rem,7.5vw)}
+#note p:not(.signature){text-indent:2em;overflow-wrap:anywhere}
+@media(max-height:520px){#note h3{padding-top:.85rem;font-size:1.4rem}#note .close{top:.3rem;margin-top:.3rem}}
 article p{margin:1em auto}
 .signature{text-align:right;font:1.65rem var(--hand)}
 .signature svg{color:var(--red);vertical-align:middle;width:1em}
