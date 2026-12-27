@@ -472,6 +472,12 @@ $('.reel').addEventListener('keydown',e=>{
 });
 addEventListener('resize',()=>{if(!$('#hoods').hidden)positionFilm()});
 $('main').addEventListener('touchcancel',()=>gesture=null);
+// A direct link to the scratch cards can open before the webfont arrives.
+document.fonts.load('32px "LXGW WenKai"').then(()=>{
+  for(const card of covers){
+    if(!card.silver.hidden && card.cells?.size===0 && !card.stroke)coat(card);
+  }
+}).catch(()=>{});
 function coat(card){
   const {canvas,ctx}=card;
   card.cells=new Set();
@@ -486,9 +492,9 @@ function coat(card){
   }
   ctx.textAlign='center';
   ctx.fillStyle='#fffafa';
-  ctx.font='bold 33px Arial, sans-serif';
+  ctx.font='bold 33px "LXGW WenKai", serif';
   ctx.fillText('SCRATCH',160,354);
-  ctx.font='32px "Microsoft YaHei",sans-serif';
+  ctx.font='32px "LXGW WenKai",serif';
   ctx.fillText('刮 开 有 奖',160,406);
   ctx.globalCompositeOperation='destination-out';
 }
