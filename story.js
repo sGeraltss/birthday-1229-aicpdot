@@ -204,16 +204,13 @@ for(const dlg of all('dialog')){
 $('.envelope').onclick=$('#open').onclick=()=>{note.showModal();note.scrollTop=0};
 $('#toWish').onclick=()=>note.close();
 function celebrate(){
-  const shower=$('.shower');
-  shower.replaceChildren();
-  for(let i=0;i<18;i++){
-    const streak=document.createElement('i');
-    streak.style.cssText='left:'+(20+Math.random()*110)+'%;top:'+(-12+Math.random()*73)+'%;animation-delay:'+i*.19+'s';
-    shower.append(streak);
-  }
   finale.showModal();
+  confetti(finale);
+}
+finale.onclose=()=>{
+  $('#candles').classList.remove('out');
+  finale.querySelector('.confetti')?.remove();
 };
-finale.onclose=()=>$('#candles').classList.remove('out');
 $('#restart').onclick=()=>{resetBook();finale.close()};
 
 const sound=$('#sound'), player=$('#player'), audio=$('#localTrack'), hint=$('#trackHint');
@@ -361,7 +358,7 @@ function resetBook(){
   $('.tap-hint').textContent='也可以轻点揭晓';
   $('#album').classList.remove('won');
 }
-function confetti(){
+function confetti(parent=document.body){
   if(reduced.matches)return;
   const field=document.createElement('div');
   field.className='confetti';
@@ -374,7 +371,7 @@ function confetti(){
     bit.style.setProperty('--dx',Math.random()*180-90+'px');
     field.append(bit);
   }
-  document.body.append(field);
+  parent.append(field);
   particlesTimer=setTimeout(()=>field.remove(),2500);
 }
 function unwrap(){
