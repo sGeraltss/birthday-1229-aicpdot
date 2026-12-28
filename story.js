@@ -215,7 +215,7 @@ const sound=$('#sound'), player=$('#player'), audio=$('#localTrack'), hint=$('#t
 function syncMusic(){
   const on=!audio.paused && !audio.error;
   sound.setAttribute('aria-pressed',String(on));
-  sound.title=(on?'暂停':'播放')+'陶喆《就是爱你》';
+  sound.title=(on?'暂停':'播放')+audio.getAttribute('aria-label');
   sound.setAttribute('aria-label',sound.title);
 }
 function audioNotice(text){
