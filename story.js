@@ -4,7 +4,7 @@ const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const stories = [
   {title:'徐升记火锅',alt:'徐升记火锅，鸳鸯锅旁摆着肉片、丸子、小酥肉和炒饭',src:'xushengji-table.png',text:''},
   {title:'源麦甜',alt:'切开的源麦甜蛋糕，里面有芒果、奶油和饼干碎',src:'yuanmaitian.png',text:''},
-  {title:'我的终身使用权',breakAt:2,alt:'路灯照亮了铺满初雪的小路',text:'下雪那天，想和你绕一点远路。两个人的手，揣在同一个口袋里。',x:'-51.33%'}
+  {title:'一场去青岛的旅行',breakAt:5,alt:'路灯照亮了铺满初雪的小路',text:'下雪那天，想和你绕一点远路。两个人的手，揣在同一个口袋里。',x:'-51.33%'}
 ];
 
 const chapters=all('.page'),nav=$('nav'),back=$('.back');
